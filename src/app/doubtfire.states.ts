@@ -176,7 +176,8 @@ const WelcomeState: NgHybridStateDeclaration = {
  */
 const SignInState: NgHybridStateDeclaration = {
   name: 'sign_in',
-  url: '/sign_in?dest&params&authToken&username',
+  url:
+    '/sign_in?dest&params&authToken&username&oauth_status&oauth_linked_identity&oauth_new_user&oauth_error&oauth_error_message',
   views: {
     main: {
       component: SignInComponent,

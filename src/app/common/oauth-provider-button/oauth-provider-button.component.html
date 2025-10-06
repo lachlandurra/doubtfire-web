@@ -1,0 +1,23 @@
+<button
+  type="button"
+  mat-stroked-button
+  class="oauth-provider-button"
+  [disabled]="disabled || loading"
+  (click)="onSelect()"
+  [attr.aria-label]="displayLabel"
+>
+  <span class="oauth-provider-button__content">
+    <span class="oauth-provider-button__icon" [ngClass]="iconClass">
+      @if (loading) {
+        <mat-icon class="oauth-provider-button__spinner" fontIcon="autorenew"></mat-icon>
+      } @else {
+        @if (iconImage) {
+          <img class="oauth-provider-button__image" [src]="iconImage" alt="" />
+        } @else {
+          {{ iconInitial }}
+        }
+      }
+    </span>
+    <span class="oauth-provider-button__label">{{ displayLabel }}</span>
+  </span>
+</button>

@@ -1,0 +1,77 @@
+<section class="oauth-identity-manager">
+  <h2 class="oauth-identity-manager__title">Sign-in methods</h2>
+  <p class="oauth-identity-manager__description">
+    Connect external accounts so you can sign in to Doubtfire with them.
+  </p>
+
+  @if (!oauthEnabled) {
+    <p class="oauth-identity-manager__empty">External sign-in providers are not configured.</p>
+  } @else {
+    <div class="oauth-identity-manager__section">
+      <h3 class="oauth-identity-manager__heading">Connected accounts</h3>
+
+      @if (loadingIdentities) {
+        <div class="oauth-identity-manager__loader">
+          <mat-progress-spinner diameter="32" mode="indeterminate"></mat-progress-spinner>
+        </div>
+      } @else {
+        @if (linkedIdentities.length) {
+          <div class="linked-identities">
+            @for (identity of linkedIdentities; track identity.provider) {
+              <div class="linked-identity">
+                <div class="linked-identity__details">
+                  <span class="linked-identity__name">{{ identity.providerName }}</span>
+                  <span class="linked-identity__meta">
+                    @if (identity.verifiedEmail) {
+                      <span>{{ identity.verifiedEmail }}</span>
+                    }
+                    @if (identity.primary) {
+                      <span class="linked-identity__badge">Primary</span>
+                    }
+                    @if (identity.lastUsedAtDate) {
+                      <span>Last used {{ identity.lastUsedAtDate | date: 'mediumDate' }}</span>
+                    }
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  mat-button
+                  color="warn"
+                  class="linked-identity__action"
+                  (click)="onUnlink(identity)"
+                  [disabled]="unlinkingProvider === identity.provider"
+                >
+                  @if (unlinkingProvider === identity.provider) {
+                    Removing...
+                  } @else {
+                    Unlink
+                  }
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="oauth-identity-manager__empty">No external sign-in methods connected yet.</p>
+        }
+      }
+    </div>
+
+    <div class="oauth-identity-manager__section">
+      <h3 class="oauth-identity-manager__heading">Add another sign-in option</h3>
+      @if (availableProviders.length) {
+        <div class="oauth-provider-buttons">
+          @for (provider of availableProviders; track provider.key) {
+            <f-oauth-provider-button
+              [provider]="provider"
+              [label]="'Connect ' + (provider.name || provider.key)"
+              [loading]="linkingProvider === provider.key"
+              (select)="onLink(provider)"
+            ></f-oauth-provider-button>
+          }
+        </div>
+      } @else {
+        <p class="oauth-identity-manager__hint">All available providers are connected.</p>
+      }
+    </div>
+  }
+</section>

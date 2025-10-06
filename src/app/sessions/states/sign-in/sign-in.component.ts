@@ -1,9 +1,14 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StateService, Transition } from '@uirouter/core';
+import { Subscription } from 'rxjs';
 import { AuthenticationService } from 'src/app/api/services/authentication.service';
+import { OauthService } from 'src/app/api/services/oauth.service';
 import { AlertService } from 'src/app/common/services/alert.service';
-import { DoubtfireConstants } from 'src/app/config/constants/doubtfire-constants';
+import {
+  AuthMethodConfig,
+  DoubtfireConstants,
+  OauthProviderMetadata,
+} from 'src/app/config/constants/doubtfire-constants';
 import { GlobalStateService } from 'src/app/projects/states/index/global-state.service';
 
 type signInData =
@@ -21,28 +26,40 @@ type signInData =
       password?: string;
       autoLogin?: boolean;
     };
+
 @Component({
   selector: 'f-sign-in',
   templateUrl: './sign-in.component.html',
   styleUrls: ['./sign-in.component.scss'],
 })
-export class SignInComponent implements OnInit {
+export class SignInComponent implements OnInit, OnDestroy {
   signingIn: boolean;
   showCredentials = false;
   invalidCredentials: boolean;
-  api: string;
-  SSOLoginUrl: any;
+  SSOLoginUrl: string | null = null;
   authMethodLoaded: boolean;
   externalName: any;
   formData: signInData;
+  oauthProviders: OauthProviderMetadata[] = [];
+  oauthEnabled = false;
+  activeOauthProvider?: string;
+  oauthStatus?: string;
+  oauthLinkedIdentity = false;
+  oauthNewUser = false;
+  oauthError?: string;
+  oauthErrorMessage?: string;
+  authMethodFailed = false;
+
+  private subscriptions = new Subscription();
+
   constructor(
     private authService: AuthenticationService,
     private state: StateService,
     private constants: DoubtfireConstants,
-    private http: HttpClient,
     private transition: Transition,
     private globalState: GlobalStateService,
     private alerts: AlertService,
+    private oauthService: OauthService,
   ) {}
 
   ngOnInit(): void {
@@ -52,61 +69,41 @@ export class SignInComponent implements OnInit {
       remember: false,
       autoLogin: localStorage.getItem('autoLogin') ? true : false,
     };
-    // Check for SSO
+
     this.globalState.hideHeader();
-    this.api = this.constants.API_URL;
     this.externalName = this.constants.ExternalName;
+    this.constants.loadAuthMethod();
 
-    // wait 2 seconds with rxjs
-    const wait = new Promise((resolve) => setTimeout(resolve, 2000));
-    this.http.get(`${this.constants.API_URL}/auth/method`).subscribe((response: any) => {
-      // if there is a string in response.data.redirect_to
-      this.SSOLoginUrl = response.redirect_to || false;
+    const params = this.transition.params();
+    const wait = new Promise<void>((resolve) => setTimeout(resolve, 2000));
 
-      if (this.SSOLoginUrl) {
-        if (this.transition.params().authToken) {
-          // This is SSO and we just got an auth_token? Must request to sign in
-          return this.signIn({
-            auth_token: this.transition.params().authToken,
-            username: this.transition.params().username,
-            remember: true,
-          });
-        } else if (this.formData.autoLogin) {
-          return wait.then(() => {
-            // Double check in case changed in the meantime
-            if (this.formData.autoLogin) {
-              this.redirectToSSO();
-            }
-          });
-        } else {
-          this.globalState.isLoadingSubject.next(false);
-          // We are SSO and no credentials
-          this.showCredentials = false;
-          return wait.then();
-        }
-      } else {
-        this.globalState.isLoadingSubject.next(false);
-        this.authMethodLoaded = true;
-        this.showCredentials = true;
-        return wait.then();
-      }
-    }),
-      function (err) {
-        this.authMethodFailed = true;
-        this.error = err;
+    this.handleOauthCallback(params);
 
-        // return after waiting 1500 with the wait promise
-        return wait.then();
-      };
+    this.subscriptions.add(
+      this.constants.AuthMethodConfig.subscribe({
+        next: (config) => {
+          if (!config) {
+            return;
+          }
+
+          this.applyAuthMethodConfig(config, params, wait);
+        },
+        error: (error) => {
+          this.authMethodFailed = true;
+          console.error(error);
+        },
+      }),
+    );
 
     if (this.authService.isAuthenticated()) {
       this.state.go('home');
     }
   }
 
-  /**
-   * Redirects the window to the SSO login URL, if the SSO login URL is set.
-   */
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
+  }
+
   private redirectToSSO(): void {
     if (this.SSOLoginUrl) {
       if (this.formData.autoLogin) {
@@ -126,6 +123,7 @@ export class SignInComponent implements OnInit {
 
     signInCredentials.remember = true;
     this.signingIn = true;
+    this.activeOauthProvider = undefined;
 
     this.authService.signIn(signInCredentials).subscribe({
       next: () => {
@@ -138,5 +136,87 @@ export class SignInComponent implements OnInit {
         this.alerts.error(err, 6000);
       },
     });
+  }
+
+  onOauthProviderSelected(provider: OauthProviderMetadata): void {
+    if (!provider?.key) {
+      return;
+    }
+
+    this.activeOauthProvider = provider.key;
+    const startUrl = this.oauthService.loginStartUrl(provider.key);
+    window.location.assign(startUrl);
+  }
+
+  private handleOauthCallback(params: Record<string, any>): void {
+    const authToken = params?.authToken;
+    const username = params?.username;
+    const oauthError = params?.oauth_error;
+    const oauthErrorMessage = params?.oauth_error_message;
+
+    this.oauthStatus = params?.oauth_status;
+    this.oauthLinkedIdentity = this.parseBoolean(params?.oauth_linked_identity);
+    this.oauthNewUser = this.parseBoolean(params?.oauth_new_user);
+
+    if (oauthError) {
+      this.oauthError = oauthError;
+      this.oauthErrorMessage = oauthErrorMessage;
+      this.alerts.error(oauthErrorMessage || 'OAuth sign-in failed.', 6000);
+      this.showCredentials = true;
+      this.globalState.isLoadingSubject.next(false);
+    }
+
+    if (authToken && username) {
+      this.signIn({
+        auth_token: authToken,
+        username: username,
+        remember: true,
+      });
+    }
+  }
+
+  private applyAuthMethodConfig(
+    config: AuthMethodConfig,
+    params: Record<string, any>,
+    wait: Promise<void>,
+  ): void {
+    this.authMethodLoaded = true;
+    this.oauthProviders = config.oauthProviders;
+    this.oauthEnabled = config.oauthEnabled;
+    this.SSOLoginUrl = config.redirectTo || null;
+
+    if (this.SSOLoginUrl) {
+      this.showCredentials = false;
+
+      if (params?.authToken) {
+        this.globalState.isLoadingSubject.next(false);
+        return;
+      }
+
+      if (this.formData.autoLogin) {
+        wait.then(() => {
+          if (this.formData.autoLogin) {
+            this.redirectToSSO();
+          }
+        });
+      } else {
+        this.globalState.isLoadingSubject.next(false);
+      }
+    } else {
+      this.globalState.isLoadingSubject.next(false);
+      this.showCredentials = true;
+    }
+  }
+
+  private parseBoolean(value: unknown): boolean {
+    if (typeof value === 'boolean') {
+      return value;
+    }
+
+    if (typeof value === 'string') {
+      return value.toLowerCase() === 'true';
+    }
+
+    return false;
   }
 }

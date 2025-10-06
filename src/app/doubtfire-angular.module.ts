@@ -186,6 +186,8 @@ import {ObjectSelectComponent} from './common/obect-select/object-select.compone
 import {WelcomeComponent} from './welcome/welcome.component';
 import {HeroSidebarComponent} from './common/hero-sidebar/hero-sidebar.component';
 import {SignInComponent} from './sessions/states/sign-in/sign-in.component';
+import {OauthProviderButtonComponent} from './common/oauth-provider-button/oauth-provider-button.component';
+import {OauthIdentityManagerComponent} from './account/edit-profile/oauth-identity-manager/oauth-identity-manager.component';
 import {EditProfileFormComponent} from './common/edit-profile-form/edit-profile-form.component';
 import {TransitionHooksService} from './sessions/transition-hooks.service';
 import {EditProfileComponent} from './account/edit-profile/edit-profile.component';
@@ -280,6 +282,8 @@ const MY_DATE_FORMAT = {
     CalendarModalComponent,
     InstitutionSettingsComponent,
     SuccessCloseComponent,
+    OauthProviderButtonComponent,
+    OauthIdentityManagerComponent,
     HomeComponent,
     CommentBubbleActionComponent,
     UnitTutorialsListComponent,

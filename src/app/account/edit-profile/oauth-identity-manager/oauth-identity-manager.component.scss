@@ -1,0 +1,90 @@
+.oauth-identity-manager {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.oauth-identity-manager__title {
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+}
+
+.oauth-identity-manager__description {
+  margin: 0 0 16px 0;
+  color: #4b5563;
+}
+
+.oauth-identity-manager__section {
+  margin-bottom: 24px;
+}
+
+.oauth-identity-manager__heading {
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+
+.oauth-identity-manager__empty,
+.oauth-identity-manager__hint {
+  color: #6b7280;
+  margin: 8px 0;
+}
+
+.oauth-provider-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.linked-identities {
+  display: flex;
+  flex-direction: column;
+}
+
+.linked-identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.linked-identity:last-child {
+  border-bottom: none;
+}
+
+.linked-identity__details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.linked-identity__name {
+  font-weight: 600;
+}
+
+.linked-identity__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #4b5563;
+  font-size: 0.85rem;
+}
+
+.linked-identity__badge {
+  background-color: #1d4ed8;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.linked-identity__action {
+  white-space: nowrap;
+}
+
+.oauth-identity-manager__loader {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+}

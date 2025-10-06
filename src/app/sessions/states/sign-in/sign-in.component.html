@@ -7,14 +7,37 @@
           <img src="../../../assets/images/logo-bw.svg" width="40px" alt="Homepage Logo" />
           <p>{{ externalName.value }}</p>
         </div>
-        <h1 class="welcome-heading flex flex-row place-content-start">
-          Welcome to {{ externalName.value }}
-        </h1>
+        <h1 class="welcome-heading flex flex-row place-content-start">Welcome to {{ externalName.value }}</h1>
+
+        @if (oauthEnabled && oauthProviders.length) {
+          <div class="oauth-section">
+            <div class="oauth-provider-list">
+              @for (provider of oauthProviders; track provider.key) {
+                <f-oauth-provider-button
+                  class="oauth-provider-item"
+                  [provider]="provider"
+                  [loading]="activeOauthProvider === provider.key"
+                  (select)="onOauthProviderSelected(provider)"
+                ></f-oauth-provider-button>
+              }
+            </div>
+          </div>
+        }
+
         <form
           #form="ngForm"
-          (ngSubmit)="signIn({username: formData.username, password: formData.password})"
+          (ngSubmit)="signIn({
+            username: formData.username,
+            password: formData.password,
+            remember: formData.remember,
+            autoLogin: formData.autoLogin
+          })"
           class="sign-in-form flex flex-col"
         >
+          @if (showCredentials && oauthProviders.length) {
+            <div class="credentials-divider">Or sign in with your {{ externalName.value }} account</div>
+          }
+
           @if (showCredentials) {
             <mat-form-field appearance="outline" class="flex-1 h-full w-full">
               <mat-label>Username</mat-label>
@@ -34,19 +57,25 @@
               />
             </mat-form-field>
           }
-          @if (!showCredentials) {
+
+          @if (!showCredentials && SSOLoginUrl) {
             <mat-checkbox matInput name="autoLogin" [(ngModel)]="formData.autoLogin"
               >Login via Institution</mat-checkbox
             >
           }
+
           <button
             class="w-full"
             mat-flat-button
             color="primary"
-            type="form"
-            [disabled]="form.invalid"
+            type="submit"
+            [disabled]="(showCredentials && form.invalid) || signingIn"
           >
-            Sign In
+            @if (signingIn) {
+              Signing in...
+            } @else {
+              Sign In
+            }
           </button>
         </form>
       </div>

@@ -13,6 +13,27 @@
   overflow-y: hidden;
 }
 
+.oauth-section {
+  margin-bottom: 24px;
+}
+
+.oauth-section__title {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.oauth-provider-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.credentials-divider {
+  font-weight: 500;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
 /* Custom CSS for overriding md breakpoint */
 @media (min-width: 960px) {
   .custom-md-h-screen {

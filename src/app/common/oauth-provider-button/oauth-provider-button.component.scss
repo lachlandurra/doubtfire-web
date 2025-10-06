@@ -1,0 +1,78 @@
+.oauth-provider-button {
+  width: 100%;
+  text-transform: none;
+  justify-content: center;
+  padding: 0;
+  min-height: 44px;
+}
+
+.oauth-provider-button__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.oauth-provider-button__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 16px;
+  color: #1f1f1f;
+  background-color: #f1f3f4;
+  text-transform: uppercase;
+}
+
+.oauth-provider-button__label {
+  font-weight: 500;
+}
+
+.oauth-provider-button__spinner {
+  animation: oauth-provider-button-spin 1s linear infinite;
+}
+
+@keyframes oauth-provider-button-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.oauth-provider-button__icon.icon-google {
+  background-color: #4285f4;
+  color: #fff;
+}
+
+.oauth-provider-button__icon.icon-google.oauth-provider-button__icon--image {
+  background-color: transparent;
+  color: inherit;
+}
+
+.oauth-provider-button__icon.icon-microsoft {
+  background-color: #f05022;
+  color: #fff;
+}
+
+.oauth-provider-button__icon.icon-github {
+  background-color: #24292e;
+  color: #fff;
+}
+
+.oauth-provider-button__icon.icon-generic {
+  background-color: #d9e2ef;
+}
+
+.oauth-provider-button__icon--image {
+  background-color: transparent;
+  color: inherit;
+}
+
+.oauth-provider-button__image {
+  width: 24px;
+  height: 24px;
+}

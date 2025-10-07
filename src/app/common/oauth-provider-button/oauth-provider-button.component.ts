@@ -39,11 +39,14 @@ export class OauthProviderButtonComponent {
   }
 
   get iconImage(): string | null {
-    if (this.iconKey === 'google') {
-      return 'assets/images/google-icon.svg';
+    switch (this.iconKey) {
+      case 'google':
+        return 'assets/images/google-icon.svg';
+      case 'github':
+        return 'assets/images/github-icon.svg';
+      default:
+        return null;
     }
-
-    return null;
   }
 
   private get iconKey(): string {

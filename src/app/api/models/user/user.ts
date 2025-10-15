@@ -14,6 +14,8 @@ export class User extends Entity {
   optInToResearch: boolean;
   studentId: string;
   email: string;
+  personalEmail?: string;
+  personalEmailVerifiedAt?: string;
   username: string;
   nickname: string;
   systemRole: 'Admin' | 'Convenor' | 'Tutor' | 'Student' | 'Auditor';
@@ -53,6 +55,7 @@ export class User extends Entity {
       this.firstName.toLowerCase().indexOf(text) >= 0 ||
       this.lastName.toLowerCase().indexOf(text) >= 0 ||
       this.email.toLowerCase().indexOf(text) >= 0 ||
+      this.personalEmail?.toLowerCase().indexOf(text) >= 0 ||
       this.nickname?.toLowerCase().indexOf(text) >= 0
     );
   }
@@ -65,5 +68,9 @@ export class User extends Entity {
       AppInjector.get(AuthenticationService).saveCurrentUser();
       return true;
     }));
+  }
+
+  public get personalEmailVerified(): boolean {
+    return !!this.personalEmailVerifiedAt;
   }
 }

@@ -87,6 +87,22 @@
         <input type="email" matInput [(ngModel)]="user.email" name="email" required />
       </mat-form-field>
 
+      <mat-form-field appearance="outline" fxFlexFill>
+        <mat-label>Personal Email</mat-label>
+        <input
+          type="email"
+          matInput
+          [(ngModel)]="user.personalEmail"
+          name="personal_email"
+          autocomplete="email"
+        />
+        @if (personalEmailVerifiedMessage) {
+          <mat-hint>Verified {{ personalEmailVerifiedMessage }}</mat-hint>
+        } @else {
+          <mat-hint>Used for alumni access and magic links.</mat-hint>
+        }
+      </mat-form-field>
+
       @if (canSeeSystemRole) {
       <mat-form-field fxFlexFill appearance="outline">
         <mat-label>System Role</mat-label>

@@ -13,6 +13,40 @@
   overflow-y: hidden;
 }
 
+.magic-link-section,
+.sso-section {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.magic-link-description {
+  margin-bottom: 12px;
+}
+
+.magic-link-form {
+  gap: 16px;
+}
+
+.magic-link-success {
+  margin-top: 12px;
+  color: #1b5e20;
+}
+
+.magic-link-error {
+  margin-top: 12px;
+  color: #b71c1c;
+}
+
+.magic-link-countdown,
+.magic-link-consuming,
+.magic-link-support {
+  margin-top: 12px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
 /* Custom CSS for overriding md breakpoint */
 @media (min-width: 960px) {
   .custom-md-h-screen {

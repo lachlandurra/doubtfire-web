@@ -1,4 +1,5 @@
 import {NgHybridStateDeclaration} from '@uirouter/angular-hybrid';
+import {Transition} from '@uirouter/core';
 import {InstitutionSettingsComponent} from './admin/institution-settings/institution-settings.component';
 import {HomeComponent} from './home/states/home/home.component';
 import {WelcomeComponent} from './welcome/welcome.component';
@@ -174,7 +175,7 @@ const WelcomeState: NgHybridStateDeclaration = {
  */
 const SignInState: NgHybridStateDeclaration = {
   name: 'sign_in',
-  url: '/sign_in?dest&params&authToken&username',
+  url: '/sign_in?dest&params&authToken&username&token&magicToken',
   views: {
     main: {
       component: SignInComponent,
@@ -182,6 +183,27 @@ const SignInState: NgHybridStateDeclaration = {
   },
   data: {
     pageTitle: 'Sign In',
+  },
+};
+
+const MagicLinkRedirectState: NgHybridStateDeclaration = {
+  name: 'auth_magic_link',
+  url: '/auth/magic-link?token&magicToken',
+  redirectTo: (transition: Transition) => {
+    const params = transition.params();
+    const token = params.token || params.magicToken;
+    const redirectParams = {
+      ...params,
+    };
+
+    if (token) {
+      redirectParams.token = token;
+    }
+
+    return {
+      state: 'sign_in',
+      params: redirectParams,
+    };
   },
 };
 
@@ -299,6 +321,7 @@ export const doubtfireStates = [
   TeachingPeriodsState,
   HomeState,
   WelcomeState,
+  MagicLinkRedirectState,
   SignInState,
   EditProfileState,
   EulaState,

@@ -78,6 +78,19 @@ export class EditProfileFormComponent implements OnInit {
     return this.constants.IsTiiEnabled.value;
   }
 
+  public get personalEmailVerifiedMessage(): string | null {
+    if (!this.user?.personalEmailVerifiedAt) {
+      return null;
+    }
+
+    const date = new Date(this.user.personalEmailVerifiedAt);
+    if (Number.isNaN(date.getTime())) {
+      return null;
+    }
+
+    return date.toLocaleString();
+  }
+
   public submit(): void {
     this.user.pronouns = this.customPronouns ? this.user.pronouns : this.formPronouns.pronouns;
     this.user.hasRunFirstTimeSetup = true;

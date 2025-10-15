@@ -26,6 +26,8 @@ export class UserService extends CachedEntityService<User> {
       'optInToResearch',
       'studentId',
       'email',
+      'personalEmail',
+      'personalEmailVerifiedAt',
       'username',
       'nickname',
       'systemRole',
@@ -56,6 +58,8 @@ export class UserService extends CachedEntityService<User> {
     result.firstName = 'Anonymous';
     result.lastName = 'User';
     result.nickname = 'anon';
+    result.personalEmail = undefined;
+    result.personalEmailVerifiedAt = undefined;
     return result;
   }
 

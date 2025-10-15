@@ -10,45 +10,126 @@
         <h1 class="welcome-heading flex flex-row place-content-start">
           Welcome to {{ externalName.value }}
         </h1>
-        <form
-          #form="ngForm"
-          (ngSubmit)="signIn({username: formData.username, password: formData.password})"
-          class="sign-in-form flex flex-col"
-        >
-          @if (showCredentials) {
+        @if (magicLinkEnabled) {
+          <section class="magic-link-section">
+            <h2>Email magic link</h2>
+            <p class="magic-link-description">
+              Enter your personal email address and we'll send you a single-use link that signs you
+              in automatically.
+            </p>
+            <form
+              #magicLinkForm="ngForm"
+              (ngSubmit)="requestMagicLink(magicLinkForm)"
+              class="magic-link-form flex flex-col"
+            >
+              <mat-form-field appearance="outline" class="flex-1 h-full w-full">
+                <mat-label>Email</mat-label>
+                <input
+                  matInput
+                  type="email"
+                  name="magicLinkEmail"
+                  required
+                  autocomplete="email"
+                  [(ngModel)]="magicLinkEmail"
+                />
+              </mat-form-field>
+              <button
+                class="w-full"
+                mat-flat-button
+                color="primary"
+                type="submit"
+                [disabled]="
+                  magicLinkForm.invalid ||
+                  magicLinkSending ||
+                  magicLinkCountdownRemaining > 0 ||
+                  magicLinkConsuming
+                "
+              >
+                @if (magicLinkSending) {
+                  Sending…
+                } @else {
+                  Email me a magic link
+                }
+              </button>
+            </form>
+            @if (magicLinkSuccessMessage) {
+              <p class="magic-link-success">{{ magicLinkSuccessMessage }}</p>
+            }
+            @if (magicLinkCountdownRemaining > 0) {
+              <p class="magic-link-countdown">
+                You can request another link in {{ magicLinkCountdownRemaining }}s.
+              </p>
+            }
+            @if (magicLinkError) {
+              <p class="magic-link-error">{{ magicLinkError }}</p>
+            }
+            @if (magicLinkConsuming) {
+              <p class="magic-link-consuming">Completing magic link sign-in…</p>
+            }
+            @if (magicLinkConfig?.supportEmail) {
+              <p class="magic-link-support">
+                Need help? Contact {{ magicLinkConfig.supportEmail }}.
+              </p>
+            }
+          </section>
+        }
+
+        @if (showCredentials) {
+          <form
+            #form="ngForm"
+            (ngSubmit)="signIn({ username: formData.username, password: formData.password })"
+            class="sign-in-form flex flex-col"
+          >
             <mat-form-field appearance="outline" class="flex-1 h-full w-full">
               <mat-label>Username</mat-label>
-              <input matInput name="username" required [(ngModel)]="formData.username" />
+              <input
+                matInput
+                name="username"
+                autocomplete="username"
+                required
+                [(ngModel)]="formData.username"
+              />
             </mat-form-field>
-          }
 
-          @if (showCredentials) {
             <mat-form-field appearance="outline" class="flex-1 h-full w-full">
               <mat-label>Password</mat-label>
               <input
                 type="password"
                 matInput
                 name="password"
+                autocomplete="current-password"
                 required
                 [(ngModel)]="formData.password"
               />
             </mat-form-field>
-          }
-          @if (!showCredentials) {
-            <mat-checkbox matInput name="autoLogin" [(ngModel)]="formData.autoLogin"
-              >Login via Institution</mat-checkbox
+
+            <button
+              class="w-full"
+              mat-flat-button
+              color="primary"
+              type="submit"
+              [disabled]="form.invalid || signingIn"
             >
-          }
-          <button
-            class="w-full"
-            mat-flat-button
-            color="primary"
-            type="form"
-            [disabled]="form.invalid"
-          >
-            Sign In
-          </button>
-        </form>
+              @if (signingIn) {
+                Signing in…
+              } @else {
+                Sign in
+              }
+            </button>
+          </form>
+        }
+
+        @if (SSOLoginUrl && !showCredentials) {
+          <section class="sso-section flex flex-col">
+            <p>Use your institution account to continue.</p>
+            <button class="w-full" mat-stroked-button color="primary" (click)="redirectToSSO()">
+              Continue to institutional login
+            </button>
+            <mat-checkbox name="autoLogin" [(ngModel)]="formData.autoLogin">
+              Remember to sign me in automatically next time
+            </mat-checkbox>
+          </section>
+        }
       </div>
     </div>
   </section>

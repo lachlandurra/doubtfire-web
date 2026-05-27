@@ -193,7 +193,7 @@ const SignInState: NgHybridStateDeclaration = {
  */
 const EditProfileState: NgHybridStateDeclaration = {
   name: 'edit_profile',
-  url: '/edit_profile',
+  url: '/edit_profile?oauth_status&oauth_linked_identity&oauth_new_user&oauth_error&oauth_error_message',
   views: {
     main: {
       component: EditProfileComponent,

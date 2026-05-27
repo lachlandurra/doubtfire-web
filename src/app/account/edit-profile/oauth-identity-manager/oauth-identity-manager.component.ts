@@ -29,7 +29,7 @@ export class OauthIdentityManagerComponent implements OnInit, OnDestroy {
   linkingProvider?: string;
   unlinkingProvider?: string;
 
-  private readonly redirectPath = '/edit_profile';
+  private readonly redirectPath = window.location.origin + '/edit_profile';
   private providers: OauthProviderMetadata[] = [];
   private rawIdentities: OauthIdentity[] = [];
   private callbackParams: Record<string, unknown>;

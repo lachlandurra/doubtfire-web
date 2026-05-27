@@ -47,7 +47,21 @@ export class OauthService {
     const body = redirectPath ? { redirect_path: redirectPath } : {};
     return this.http
       .post<LinkResponse>(`${this.baseUrl}/${provider}/link`, body)
-      .pipe(map((response) => response.redirect_to));
+      .pipe(map((response) => this.resolveOauthRedirect(response.redirect_to)));
+  }
+
+  /**
+   * Resolve the relative OAuth redirect path from the API into a full URL
+   * using the same origin as the API_URL, so the browser navigates through
+   * the same proxy/host that serves API requests.
+   */
+  private resolveOauthRedirect(path: string): string {
+    try {
+      const apiOrigin = new URL(this.constants.API_URL).origin;
+      return `${apiOrigin}${path}`;
+    } catch {
+      return path;
+    }
   }
 
   public unlinkProvider(provider: string): Observable<void> {
